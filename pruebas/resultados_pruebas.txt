@@ -1,0 +1,162 @@
+﻿PRUEBAS DESPLIEGUE CHANGE.ORG - 11/26/2026 10:07:19
+
+==================== 1. Estado de los contenedores ====================
+NAME                IMAGE               COMMAND                  SERVICE      CREATED              STATUS                        PORTS
+change_app          changeorg-app:1.0   "entrypoint.sh apachÔÇª"   app          About a minute ago   Up 57 seconds (healthy)       0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+change_db           mysql:8.4           "docker-entrypoint.sÔÇª"   db           About a minute ago   Up About a minute (healthy)   3306/tcp, 33060/tcp
+change_phpmyadmin   phpmyadmin:5        "/docker-entrypoint.ÔÇª"   phpmyadmin   About a minute ago   Up 57 seconds                 0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+==================== 2. Imagenes y versiones ====================
+PHP 8.3.37 (cli) (built: Nov 24 2026 04:26:30) (NTS)
+Copyright (c) The PHP Group
+Zend Engine v4.3.37, Copyright (c) Zend Technologies
+    with Zend OPcache v8.3.37, Copyright (c), by Zend Technologies
+Server version: Apache/2.4.71 (Debian)
+Server built:   2026-11-11T12:54:19
+Composer version 2.11.3 2026-11-24 10:14:18
+PHP version 8.3.37 (/usr/local/bin/php)
+Run the "diagnose" command to get more detailed diagnostics output.
+Laravel Framework 12.72.0
+mysql  Ver 8.4.13 for Linux on x86_64 (MySQL Community Server - GPL)
+
+==================== 3. Comunicacion app -> db (resolucion DNS de la red backend) ====================
+172.18.0.2      db
+
+  Migration name .............................................. Batch / Status  
+  0001_01_01_000000_create_users_table ............................... [1] Ran  
+  0001_01_01_000001_create_cache_table ............................... [1] Ran  
+  0001_01_01_000002_create_jobs_table ................................ [1] Ran  
+  2026_11_05_101000_create_categoria_table ........................... [1] Ran  
+  2026_11_05_101514_create_peticiones_table .......................... [1] Ran  
+  2026_11_05_102325_create_peticione_user_table ...................... [1] Ran  
+  2026_11_05_110030_create_personal_access_tokens_table .............. [1] Ran  
+  2026_11_16_120000_create_files_table ............................... [1] Ran  
+
+
+==================== 4. Health check Laravel (GET /up) ====================
+HTTP 200
+
+==================== 5. Paginas de la aplicacion monolitica ====================
+GET / -> HTTP 200
+GET /peticiones/index -> HTTP 200
+GET /peticiones/1 -> HTTP 200
+GET /login -> HTTP 200
+GET /register -> HTTP 200
+GET /build/manifest.json -> HTTP 200
+
+==================== 6. API (rutas /api) con Accept JSON ====================
+HTTP/1.1 401 Unauthorized
+Date: Thu, 26 Nov 2026 09:07:20 GMT
+Server: Apache/2.4.71 (Debian)
+Cache-Control: no-cache, private
+Access-Control-Allow-Origin: *
+Transfer-Encoding: chunked
+Content-Type: application/json
+
+{"message":"Unauthenticated."}
+
+==================== 7. Datos en MySQL ====================
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Tables_in_change
+cache
+cache_locks
+categorias
+failed_jobs
+files
+job_batches
+jobs
+migrations
+password_reset_tokens
+personal_access_tokens
+peticione_user
+peticiones
+sessions
+users
+id	titulo	estado
+1	Mßs carriles bici en Logro±o	pendiente
+2	Comedor escolar gratuito	pendiente
+3	Mßs mÚdicos en atenci¾n primaria	pendiente
+id	nombre
+1	Medio ambiente
+2	Educaci¾n
+3	Sanidad
+4	Animales
+usuarios
+1
+
+==================== 8. Persistencia: se inserta un registro de prueba y un fichero subido ====================
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	nombre
+1	Medio ambiente
+2	Educaci¾n
+3	Sanidad
+4	Animales
+5	Prueba persistencia
+total 4
+-rw-r--r-- 1 www-data www-data 12 Nov 26 09:07 prueba_persistencia.txt
+
+==================== 9. docker compose down (SIN -v, se conservan los volumenes) ====================
+ Container change_phpmyadmin Stopping 
+ Container change_app Stopping 
+ Container change_phpmyadmin Stopped 
+ Container change_phpmyadmin Removing 
+ Container change_phpmyadmin Removed 
+ Container change_app Stopped 
+ Container change_app Removing 
+ Container change_app Removed 
+ Container change_db Stopping 
+ Container change_db Stopped 
+ Container change_db Removing 
+ Container change_db Removed 
+ Network changeorg_backend Removing 
+ Network changeorg_backend Removed 
+DRIVER    VOLUME NAME
+local     changeorg_app_storage
+local     changeorg_db_data
+local     changeorg_uploads
+
+==================== 10. docker compose up -d --build (contenedores nuevos) ====================
+NAME                IMAGE               COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+change_app          changeorg-app:1.0   "entrypoint.sh apachÔÇª"   app          41 seconds ago   Up 35 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+change_db           mysql:8.4           "docker-entrypoint.sÔÇª"   db           42 seconds ago   Up 40 seconds (healthy)   3306/tcp, 33060/tcp
+change_phpmyadmin   phpmyadmin:5        "/docker-entrypoint.ÔÇª"   phpmyadmin   41 seconds ago   Up 35 seconds             0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+==================== 11. Comprobacion de persistencia tras recrear los contenedores ====================
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	nombre
+1	Medio ambiente
+2	Educaci¾n
+3	Sanidad
+4	Animales
+5	Prueba persistencia
+usuarios
+1
+persistente
+GET / -> HTTP 200
+
+==================== 12. Busqueda de errores en los logs ====================
+--- fin busqueda app ---
+--- fin busqueda db ---
+change_app  | [entrypoint] Ejecutando migraciones...
+change_app  | 
+change_app  |    INFO  Nothing to migrate.  
+change_app  | 
+change_app  | [entrypoint] La base de datos ya tiene datos (1 usuarios): no se siembra.
+change_app  | 
+change_app  |    INFO  Caching framework bootstrap, configuration, and metadata.  
+change_app  | 
+change_app  |   config ......................................................... 6.18ms DONE
+change_app  |   events ......................................................... 0.79ms DONE
+change_app  |   routes ......................................................... 9.37ms DONE
+change_app  |   views ......................................................... 37.16ms DONE
+change_app  | 
+change_app  | [entrypoint] Arrancando Apache...
+change_app  | [Thu Nov 26 09:07:35.413418 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.71 (Debian) configured -- resuming normal operations
+change_app  | [Thu Nov 26 09:07:35.413449 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:07:39 +0000] "GET /up HTTP/1.1" 200 2057 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:07:50 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:08:00 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:08:10 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 172.18.0.1 - - [26/Nov/2026:09:08:10 +0000] "GET / HTTP/1.1" 200 9589 "-" "curl/8.23.0"
+
+FIN DE LAS PRUEBAS

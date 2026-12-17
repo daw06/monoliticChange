@@ -1,0 +1,139 @@
+:root {
+  --rojo: #e5322d;
+  --rojo-oscuro: #b8231f;
+  --fondo: #f7f5f2;
+  --gris: #6c757d;
+}
+
+body {
+  background-color: var(--fondo);
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+.logo {
+  color: var(--rojo) !important;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.btn-rojo {
+  background-color: var(--rojo);
+  color: white;
+  border-radius: 30px;
+  padding: 8px 22px;
+}
+
+.btn-rojo:hover {
+  background-color: var(--rojo-oscuro);
+  color: white;
+}
+
+.texto-rojo {
+  color: var(--rojo);
+}
+
+.portada {
+  background-color: white;
+  padding: 50px 0;
+}
+
+.portada h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.card img {
+  height: 180px;
+  object-fit: cover;
+}
+
+.card {
+  border: none;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background-color: var(--rojo);
+}
+
+.numero {
+  width: 50px;
+  height: 50px;
+  line-height: 50px;
+  border-radius: 50%;
+  background-color: var(--rojo);
+  color: white;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.imagen-peticion {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 15px;
+}
+
+footer {
+  background-color: #212529;
+  color: #cccccc;
+}
+
+footer a {
+  color: #cccccc;
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: white;
+}
+
+@media (min-width: 768px) {
+  .portada h1 {
+    font-size: 3rem;
+  }
+
+  .imagen-peticion {
+    height: 350px;
+  }
+}
+
+@media (min-width: 992px) {
+  .portada {
+    padding: 80px 0;
+  }
+
+  .portada h1 {
+    font-size: 3.5rem;
+  }
+}
+
+.page-item.active .page-link {
+  background-color: var(--rojo);
+  border-color: var(--rojo);
+}
+
+.page-link {
+  color: var(--rojo);
+}
+.sin-imagen {
+  height: 180px;
+  background-color: #e9ecef;
+  color: var(--gris);
+  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sin-imagen.grande {
+  height: 220px;
+  border-radius: 15px;
+}
+
+@media (min-width: 768px) {
+  .sin-imagen.grande {
+    height: 350px;
+  }
+}

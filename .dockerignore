@@ -1,0 +1,25 @@
+# No se copian al contexto de construcción
+.git
+.idea
+.vscode
+_to_delete
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+public/peticiones
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/.app_key
+bootstrap/cache/*.php
+.env
+.env.*
+!.env.example
+docker/*.original-laravel*
+capturas
+*.log
+Dockerfile
+compose.yaml

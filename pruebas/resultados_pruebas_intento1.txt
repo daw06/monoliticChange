@@ -1,0 +1,593 @@
+﻿PRUEBAS DESPLIEGUE CHANGE.ORG - 11/26/2026 10:05:38
+
+==================== 1. Estado de los contenedores ====================
+NAME                IMAGE               COMMAND                  SERVICE      CREATED              STATUS                        PORTS
+change_app          changeorg-app:1.0   "entrypoint.sh apachÔÇª"   app          About a minute ago   Up About a minute (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+change_db           mysql:8.4           "docker-entrypoint.sÔÇª"   db           About a minute ago   Up About a minute (healthy)   3306/tcp, 33060/tcp
+change_phpmyadmin   phpmyadmin:5        "/docker-entrypoint.ÔÇª"   phpmyadmin   About a minute ago   Up About a minute             0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+==================== 2. Imagenes y versiones ====================
+PHP 8.3.37 (cli) (built: Nov 24 2026 04:26:30) (NTS)
+Copyright (c) The PHP Group
+Zend Engine v4.3.37, Copyright (c) Zend Technologies
+    with Zend OPcache v8.3.37, Copyright (c), by Zend Technologies
+Server version: Apache/2.4.71 (Debian)
+Server built:   2026-11-11T12:54:19
+Composer version 2.11.3 2026-11-24 10:14:18
+PHP version 8.3.37 (/usr/local/bin/php)
+Run the "diagnose" command to get more detailed diagnostics output.
+Laravel Framework 12.72.0
+mysql  Ver 8.4.13 for Linux on x86_64 (MySQL Community Server - GPL)
+
+==================== 3. Comunicacion app -> db (resolucion DNS de la red backend) ====================
+172.18.0.2      db
+
+  Migration name .............................................. Batch / Status  
+  0001_01_01_000000_create_users_table ............................... [1] Ran  
+  0001_01_01_000001_create_cache_table ............................... [1] Ran  
+  0001_01_01_000002_create_jobs_table ................................ [1] Ran  
+  2026_11_05_101000_create_categoria_table ........................... [1] Ran  
+  2026_11_05_101514_create_peticiones_table .......................... [1] Ran  
+  2026_11_05_102325_create_peticione_user_table ...................... [1] Ran  
+  2026_11_05_110030_create_personal_access_tokens_table .............. [1] Ran  
+  2026_11_16_120000_create_files_table ............................... [1] Ran  
+
+
+==================== 4. Health check Laravel (GET /up) ====================
+HTTP 200
+
+==================== 5. Paginas de la aplicacion monolitica ====================
+GET / -> HTTP 200
+GET /peticiones/index -> HTTP 200
+GET /peticiones/1 -> HTTP 200
+GET /login -> HTTP 200
+GET /register -> HTTP 200
+GET /build/manifest.json -> HTTP 200
+
+==================== 6. API (rutas /api) con Accept JSON ====================
+HTTP/1.1 401 Unauthorized
+Date: Thu, 26 Nov 2026 09:05:40 GMT
+Server: Apache/2.4.71 (Debian)
+Cache-Control: no-cache, private
+Access-Control-Allow-Origin: *
+Transfer-Encoding: chunked
+Content-Type: application/json
+
+{"message":"Unauthenticated."}
+
+==================== 7. Datos en MySQL ====================
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1045 (28000): Access denied for user '$DBU'@'localhost' (using password: YES)
+
+==================== 8. Persistencia: se inserta un registro de prueba y un fichero subido ====================
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1045 (28000): Access denied for user '$DBU'@'localhost' (using password: YES)
+total 4
+-rw-r--r-- 1 root root 12 Nov 26 09:05 prueba_persistencia.txt
+
+==================== 9. docker compose down (SIN -v, se conservan los volumenes) ====================
+ Container change_app Stopping 
+ Container change_phpmyadmin Stopping 
+ Container change_app Stopped 
+ Container change_app Removing 
+ Container change_app Removed 
+ Container change_phpmyadmin Stopped 
+ Container change_phpmyadmin Removing 
+ Container change_phpmyadmin Removed 
+ Container change_db Stopping 
+ Container change_db Stopped 
+ Container change_db Removing 
+ Container change_db Removed 
+ Network changeorg_backend Removing 
+ Network changeorg_backend Removed 
+DRIVER    VOLUME NAME
+local     changeorg_app_storage
+local     changeorg_db_data
+local     changeorg_uploads
+
+==================== 10. docker compose up -d --build (contenedores nuevos) ====================
+ Image changeorg-app:1.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 539B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.77kB done
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 0.5s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 CACHED
+
+#5 [internal] load metadata for docker.io/library/php:8.3-apache
+#5 ...
+
+#6 [internal] load metadata for docker.io/library/node:26-alpine
+#6 DONE 0.5s
+
+#7 [internal] load metadata for docker.io/library/composer:2.11
+#7 DONE 0.5s
+
+#5 [internal] load metadata for docker.io/library/php:8.3-apache
+#5 DONE 0.5s
+
+#8 [internal] load .dockerignore
+#8 transferring context: 424B done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 DONE 0.0s
+
+#10 [stage-2  1/12] FROM docker.io/library/php:8.3-apache@sha256:28e8ffe3a7265b554113c252d42f1367edcc7f2d4d925f87c31b8529e1e58fcd
+#10 resolve docker.io/library/php:8.3-apache@sha256:28e8ffe3a7265b554113c252d42f1367edcc7f2d4d925f87c31b8529e1e58fcd 0.0s done
+#10 CACHED
+
+#11 [vendor 1/4] FROM docker.io/library/composer:2.11@sha256:0049ce90b432795bf413a738b073963ada1a689e1a8708104684baafe94586ec
+#11 resolve docker.io/library/composer:2.11@sha256:0049ce90b432795bf413a738b073963ada1a689e1a8708104684baafe94586ec 0.1s done
+#11 DONE 0.1s
+
+#12 [assets 1/8] FROM docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+#12 resolve docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 0.1s done
+#12 DONE 0.1s
+
+#9 [internal] load build context
+#9 transferring context: 142.74kB 0.0s done
+#9 DONE 0.1s
+
+#13 [assets 3/8] COPY package.json package-lock.json ./
+#13 CACHED
+
+#14 [vendor 3/4] COPY composer.json composer.lock ./
+#14 CACHED
+
+#15 [assets 2/8] WORKDIR /app
+#15 CACHED
+
+#16 [vendor 2/4] WORKDIR /app
+#16 CACHED
+
+#17 [assets 4/8] RUN npm ci --no-audit --no-fund
+#17 CACHED
+
+#18 [assets 6/8] COPY resources ./resources
+#18 CACHED
+
+#19 [assets 5/8] COPY vite.config.js tailwind.config.js postcss.config.js ./
+#19 CACHED
+
+#20 [assets 7/8] COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views      ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views
+#20 CACHED
+
+#21 [assets 8/8] RUN npm run build
+#21 CACHED
+
+#22 [vendor 4/4] RUN composer install --no-interaction --prefer-dist --no-scripts         --no-autoloader --no-progress --ignore-platform-reqs
+#22 CACHED
+
+#23 [stage-2  2/12] RUN docker-php-ext-install pdo_mysql opcache  && a2enmod rewrite headers  && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf  && a2enconf servername
+#23 0.934 Configuring for:
+#23 0.934 PHP Api Version:         20230831
+#23 0.934 Zend Module Api No:      20230831
+#23 0.934 Zend Extension Api No:   420230831
+#23 1.347 checking for grep that handles long lines and -e... /usr/bin/grep
+#23 1.349 checking for egrep... /usr/bin/grep -E
+#23 1.350 checking for a sed that does not truncate output... /usr/bin/sed
+#23 1.369 checking for pkg-config... /usr/bin/pkg-config
+#23 1.370 checking pkg-config is at least version 0.9.0... yes
+#23 1.371 checking for cc... cc
+#23 1.387 checking whether the C compiler works... yes
+#23 1.411 checking for C compiler default output file name... a.out
+#23 1.411 checking for suffix of executables... 
+#23 1.434 checking whether we are cross compiling... no
+#23 1.459 checking for suffix of object files... o
+#23 1.472 checking whether the compiler supports GNU C... yes
+#23 1.484 checking whether cc accepts -g... yes
+#23 1.497 checking for cc option to enable C11 features... none needed
+#23 1.525 checking how to run the C preprocessor... cc -E
+#23 1.556 checking for egrep -e... (cached) /usr/bin/grep -E
+#23 1.556 checking for icc... no
+#23 1.563 checking for suncc... no
+#23 1.569 checking for system library directory... lib
+#23 1.569 checking if compiler supports -Wl,-rpath,... yes
+#23 1.596 checking build system type... x86_64-pc-linux-gnu
+#23 1.599 checking host system type... x86_64-pc-linux-gnu
+#23 1.599 checking target system type... x86_64-pc-linux-gnu
+#23 1.622 checking for PHP prefix... /usr/local
+#23 1.622 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#23 1.622 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20230831
+#23 1.622 checking for PHP installed headers prefix... /usr/local/include/php
+#23 1.622 checking if debug is enabled... no
+#23 1.632 checking if zts is enabled... no
+#23 1.641 checking for gawk... no
+#23 1.642 checking for nawk... nawk
+#23 1.642 checking if nawk is broken... no
+#23 1.643 checking for MySQL support for PDO... yes, shared
+#23 1.643 checking for the location of libz... no
+#23 1.644 checking for MySQL UNIX socket location... 
+#23 1.644 checking for PDO includes... /usr/local/include/php/ext
+#23 1.649 checking for a sed that does not truncate output... /usr/bin/sed
+#23 1.651 checking for ld used by cc... /usr/bin/ld
+#23 1.654 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#23 1.656 checking for /usr/bin/ld option to reload object files... -r
+#23 1.656 checking for BSD-compatible nm... /usr/bin/nm -B
+#23 1.657 checking whether ln -s works... yes
+#23 1.658 checking how to recognize dependent libraries... pass_all
+#23 1.667 checking for stdio.h... yes
+#23 1.678 checking for stdlib.h... yes
+#23 1.691 checking for string.h... yes
+#23 1.705 checking for inttypes.h... yes
+#23 1.719 checking for stdint.h... yes
+#23 1.734 checking for strings.h... yes
+#23 1.748 checking for sys/stat.h... yes
+#23 1.762 checking for sys/types.h... yes
+#23 1.777 checking for unistd.h... yes
+#23 1.793 checking for dlfcn.h... yes
+#23 1.809 checking the maximum length of command line arguments... 1572864
+#23 1.812 checking command to parse /usr/bin/nm -B output from cc object... ok
+#23 1.853 checking for objdir... .libs
+#23 1.856 checking for ar... ar
+#23 1.856 checking for ranlib... ranlib
+#23 1.857 checking for strip... strip
+#23 1.889 checking if cc supports -fno-rtti -fno-exceptions... no
+#23 1.902 checking for cc option to produce PIC... -fPIC
+#23 1.902 checking if cc PIC flag -fPIC works... yes
+#23 1.915 checking if cc static flag -static works... yes
+#23 1.954 checking if cc supports -c -o file.o... yes
+#23 1.972 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#23 1.981 checking whether -lc should be explicitly linked in... no
+#23 1.996 checking dynamic linker characteristics... GNU/Linux ld.so
+#23 2.006 checking how to hardcode library paths into programs... immediate
+#23 2.006 checking whether stripping libraries is possible... yes
+#23 2.008 checking if libtool supports shared libraries... yes
+#23 2.008 checking whether to build shared libraries... yes
+#23 2.008 checking whether to build static libraries... no
+#23 2.099 
+#23 2.099 creating libtool
+#23 2.111 appending configuration tag "CXX" to libtool
+#23 2.150 configure: patching config.h.in
+#23 2.153 configure: creating ./config.status
+#23 2.185 config.status: creating config.h
+#23 2.207 /bin/bash /usr/src/php/ext/pdo_mysql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_mysql -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -I/usr/local/include/php/ext -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_mysql/pdo_mysql.c -o pdo_mysql.lo  -MMD -MF pdo_mysql.dep -MT pdo_mysql.lo
+#23 2.268 mkdir .libs
+#23 2.270  cc -I. -I/usr/src/php/ext/pdo_mysql -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -I/usr/local/include/php/ext -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_mysql/pdo_mysql.c -MMD -MF pdo_mysql.dep -MT pdo_mysql.lo  -fPIC -DPIC -o .libs/pdo_mysql.o
+#23 2.358 /bin/bash /usr/src/php/ext/pdo_mysql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_mysql -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -I/usr/local/include/php/ext -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_mysql/mysql_driver.c -o mysql_driver.lo  -MMD -MF mysql_driver.dep -MT mysql_driver.lo
+#23 2.421  cc -I. -I/usr/src/php/ext/pdo_mysql -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -I/usr/local/include/php/ext -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_mysql/mysql_driver.c -MMD -MF mysql_driver.dep -MT mysql_driver.lo  -fPIC -DPIC -o .libs/mysql_driver.o
+#23 2.651 /bin/bash /usr/src/php/ext/pdo_mysql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_mysql -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -I/usr/local/include/php/ext -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_mysql/mysql_statement.c -o mysql_statement.lo  -MMD -MF mysql_statement.dep -MT mysql_statement.lo
+#23 2.714  cc -I. -I/usr/src/php/ext/pdo_mysql -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -I/usr/local/include/php/ext -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_mysql/mysql_statement.c -MMD -MF mysql_statement.dep -MT mysql_statement.lo  -fPIC -DPIC -o .libs/mysql_statement.o
+#23 2.855 /bin/bash /usr/src/php/ext/pdo_mysql/libtool --tag=CC --mode=link cc -shared -I/usr/src/php/ext/pdo_mysql/include -I/usr/src/php/ext/pdo_mysql/main -I/usr/src/php/ext/pdo_mysql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o pdo_mysql.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/pdo_mysql/modules  pdo_mysql.lo mysql_driver.lo mysql_statement.lo 
+#23 2.927 cc -shared  .libs/pdo_mysql.o .libs/mysql_driver.o .libs/mysql_statement.o   -Wl,-O1 -Wl,-soname -Wl,pdo_mysql.so -o .libs/pdo_mysql.so
+#23 2.941 creating pdo_mysql.la
+#23 2.948 (cd .libs && rm -f pdo_mysql.la && ln -s ../pdo_mysql.la pdo_mysql.la)
+#23 2.950 /bin/bash /usr/src/php/ext/pdo_mysql/libtool --tag=CC --mode=install cp ./pdo_mysql.la /usr/src/php/ext/pdo_mysql/modules
+#23 2.971 cp ./.libs/pdo_mysql.so /usr/src/php/ext/pdo_mysql/modules/pdo_mysql.so
+#23 2.974 cp ./.libs/pdo_mysql.lai /usr/src/php/ext/pdo_mysql/modules/pdo_mysql.la
+#23 2.987 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/pdo_mysql/modules
+#23 2.989 ----------------------------------------------------------------------
+#23 2.989 Libraries have been installed in:
+#23 2.989    /usr/src/php/ext/pdo_mysql/modules
+#23 2.989 
+#23 2.989 If you ever happen to want to link against installed libraries
+#23 2.989 in a given directory, LIBDIR, you must either use libtool, and
+#23 2.989 specify the full pathname of the library, or use the `-LLIBDIR'
+#23 2.989 flag during linking and do at least one of the following:
+#23 2.989    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#23 2.989      during execution
+#23 2.989    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#23 2.989      during linking
+#23 2.989    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#23 2.989    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#23 2.989 
+#23 2.989 See any operating system documentation about shared libraries for
+#23 2.989 more information, such as the ld(1) and ld.so(8) manual pages.
+#23 2.990 ----------------------------------------------------------------------
+#23 2.991 
+#23 2.992 Build complete.
+#23 2.993 Don't forget to run 'make test'.
+#23 2.994 
+#23 3.005 + strip --strip-all modules/pdo_mysql.so
+#23 3.022 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20230831/
+#23 3.067 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#23 3.070 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#23 3.073 find . -name \*.la -o -name \*.a | xargs rm -f
+#23 3.076 find . -name \*.so | xargs rm -f
+#23 3.078 find . -name .libs -a -type d|xargs rm -rf
+#23 3.081 rm -f libphp.la      modules/* libs/*
+#23 3.083 rm -f ext/opcache/jit/zend_jit_x86.c
+#23 3.084 rm -f ext/opcache/jit/zend_jit_arm64.c
+#23 3.086 rm -f ext/opcache/minilua
+#23 3.106 Configuring for:
+#23 3.106 PHP Api Version:         20230831
+#23 3.106 Zend Module Api No:      20230831
+#23 3.106 Zend Extension Api No:   420230831
+#23 3.749 checking for grep that handles long lines and -e... /usr/bin/grep
+#23 3.751 checking for egrep... /usr/bin/grep -E
+#23 3.752 checking for a sed that does not truncate output... /usr/bin/sed
+#23 3.772 checking for pkg-config... /usr/bin/pkg-config
+#23 3.772 checking pkg-config is at least version 0.9.0... yes
+#23 3.773 checking for cc... cc
+#23 3.793 checking whether the C compiler works... yes
+#23 3.818 checking for C compiler default output file name... a.out
+#23 3.818 checking for suffix of executables... 
+#23 3.843 checking whether we are cross compiling... no
+#23 3.873 checking for suffix of object files... o
+#23 3.887 checking whether the compiler supports GNU C... yes
+#23 3.901 checking whether cc accepts -g... yes
+#23 3.915 checking for cc option to enable C11 features... none needed
+#23 3.948 checking how to run the C preprocessor... cc -E
+#23 3.984 checking for egrep -e... (cached) /usr/bin/grep -E
+#23 3.984 checking for icc... no
+#23 3.992 checking for suncc... no
+#23 3.998 checking for system library directory... lib
+#23 3.998 checking if compiler supports -Wl,-rpath,... yes
+#23 4.030 checking build system type... x86_64-pc-linux-gnu
+#23 4.034 checking host system type... x86_64-pc-linux-gnu
+#23 4.034 checking target system type... x86_64-pc-linux-gnu
+#23 4.059 checking for PHP prefix... /usr/local
+#23 4.059 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#23 4.059 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20230831
+#23 4.059 checking for PHP installed headers prefix... /usr/local/include/php
+#23 4.059 checking if debug is enabled... no
+#23 4.069 checking if zts is enabled... no
+#23 4.080 checking for gawk... no
+#23 4.080 checking for nawk... nawk
+#23 4.080 checking if nawk is broken... no
+#23 4.081 checking whether to enable Zend OPcache support... yes, shared
+#23 4.081 checking whether to enable copying PHP CODE pages into HUGE PAGES... yes
+#23 4.081 checking whether to enable JIT... yes
+#23 4.083 checking for mprotect... yes
+#23 4.110 checking for memfd_create... yes
+#23 4.136 checking for sysvipc shared memory support... yes
+#23 4.173 checking for mmap() using MAP_ANON shared memory support... yes
+#23 4.208 checking for shm_open in -lrt... yes
+#23 4.259 checking for mmap() using shm_open() shared memory support... checking for shm_unlink in -lrt... yes
+#23 4.330 yes
+#23 4.330 checking whether C compiler accepts -Wno-implicit-fallthrough... yes
+#23 4.370 checking for a sed that does not truncate output... /usr/bin/sed
+#23 4.373 checking for ld used by cc... /usr/bin/ld
+#23 4.377 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#23 4.379 checking for /usr/bin/ld option to reload object files... -r
+#23 4.379 checking for BSD-compatible nm... /usr/bin/nm -B
+#23 4.381 checking whether ln -s works... yes
+#23 4.381 checking how to recognize dependent libraries... pass_all
+#23 4.393 checking for stdio.h... yes
+#23 4.406 checking for stdlib.h... yes
+#23 4.420 checking for string.h... yes
+#23 4.437 checking for inttypes.h... yes
+#23 4.452 checking for stdint.h... yes
+#23 4.468 checking for strings.h... yes
+#23 4.487 checking for sys/stat.h... yes
+#23 4.503 checking for sys/types.h... yes
+#23 4.520 checking for unistd.h... yes
+#23 4.537 checking for dlfcn.h... yes
+#23 4.554 checking the maximum length of command line arguments... 1572864
+#23 4.558 checking command to parse /usr/bin/nm -B output from cc object... ok
+#23 4.599 checking for objdir... .libs
+#23 4.602 checking for ar... ar
+#23 4.603 checking for ranlib... ranlib
+#23 4.604 checking for strip... strip
+#23 4.636 checking if cc supports -fno-rtti -fno-exceptions... no
+#23 4.650 checking for cc option to produce PIC... -fPIC
+#23 4.650 checking if cc PIC flag -fPIC works... yes
+#23 4.663 checking if cc static flag -static works... yes
+#23 4.704 checking if cc supports -c -o file.o... yes
+#23 4.722 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#23 4.731 checking whether -lc should be explicitly linked in... no
+#23 4.748 checking dynamic linker characteristics... GNU/Linux ld.so
+#23 4.758 checking how to hardcode library paths into programs... immediate
+#23 4.758 checking whether stripping libraries is possible... yes
+#23 4.760 checking if libtool supports shared libraries... yes
+#23 4.760 checking whether to build shared libraries... yes
+#23 4.760 checking whether to build static libraries... no
+#23 4.860 
+#23 4.860 creating libtool
+#23 4.874 appending configuration tag "CXX" to libtool
+#23 4.917 configure: patching config.h.in
+#23 4.919 configure: creating ./config.status
+#23 4.953 config.status: creating config.h
+#23 4.978 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/ZendAccelerator.c -o ZendAccelerator.lo  -MMD -MF ZendAccelerator.dep -MT ZendAccelerator.lo
+#23 5.041 mkdir .libs
+#23 5.043  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/ZendAccelerator.c -MMD -MF ZendAccelerator.dep -MT ZendAccelerator.lo  -fPIC -DPIC -o .libs/ZendAccelerator.o
+#23 5.915 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_blacklist.c -o zend_accelerator_blacklist.lo  -MMD -MF zend_accelerator_blacklist.dep -MT zend_accelerator_blacklist.lo
+#23 5.981  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_blacklist.c -MMD -MF zend_accelerator_blacklist.dep -MT zend_accelerator_blacklist.lo  -fPIC -DPIC -o .libs/zend_accelerator_blacklist.o
+#23 6.117 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_debug.c -o zend_accelerator_debug.lo  -MMD -MF zend_accelerator_debug.dep -MT zend_accelerator_debug.lo
+#23 6.187  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_debug.c -MMD -MF zend_accelerator_debug.dep -MT zend_accelerator_debug.lo  -fPIC -DPIC -o .libs/zend_accelerator_debug.o
+#23 6.263 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_hash.c -o zend_accelerator_hash.lo  -MMD -MF zend_accelerator_hash.dep -MT zend_accelerator_hash.lo
+#23 6.329  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_hash.c -MMD -MF zend_accelerator_hash.dep -MT zend_accelerator_hash.lo  -fPIC -DPIC -o .libs/zend_accelerator_hash.o
+#23 6.423 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_module.c -o zend_accelerator_module.lo  -MMD -MF zend_accelerator_module.dep -MT zend_accelerator_module.lo
+#23 6.486  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_module.c -MMD -MF zend_accelerator_module.dep -MT zend_accelerator_module.lo  -fPIC -DPIC -o .libs/zend_accelerator_module.o
+#23 6.699 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_persist.c -o zend_persist.lo  -MMD -MF zend_persist.dep -MT zend_persist.lo
+#23 6.769  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_persist.c -MMD -MF zend_persist.dep -MT zend_persist.lo  -fPIC -DPIC -o .libs/zend_persist.o
+#23 7.319 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_persist_calc.c -o zend_persist_calc.lo  -MMD -MF zend_persist_calc.dep -MT zend_persist_calc.lo
+#23 7.383  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_persist_calc.c -MMD -MF zend_persist_calc.dep -MT zend_persist_calc.lo  -fPIC -DPIC -o .libs/zend_persist_calc.o
+#23 7.625 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_file_cache.c -o zend_file_cache.lo  -MMD -MF zend_file_cache.dep -MT zend_file_cache.lo
+#23 7.687  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_file_cache.c -MMD -MF zend_file_cache.dep -MT zend_file_cache.lo  -fPIC -DPIC -o .libs/zend_file_cache.o
+#23 8.276 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_shared_alloc.c -o zend_shared_alloc.lo  -MMD -MF zend_shared_alloc.dep -MT zend_shared_alloc.lo
+#23 8.338  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_shared_alloc.c -MMD -MF zend_shared_alloc.dep -MT zend_shared_alloc.lo  -fPIC -DPIC -o .libs/zend_shared_alloc.o
+#23 8.486 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_util_funcs.c -o zend_accelerator_util_funcs.lo  -MMD -MF zend_accelerator_util_funcs.dep -MT zend_accelerator_util_funcs.lo
+#23 8.548  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/zend_accelerator_util_funcs.c -MMD -MF zend_accelerator_util_funcs.dep -MT zend_accelerator_util_funcs.lo  -fPIC -DPIC -o .libs/zend_accelerator_util_funcs.o
+#23 8.968 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/shared_alloc_shm.c -o shared_alloc_shm.lo  -MMD -MF shared_alloc_shm.dep -MT shared_alloc_shm.lo
+#23 9.030  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/shared_alloc_shm.c -MMD -MF shared_alloc_shm.dep -MT shared_alloc_shm.lo  -fPIC -DPIC -o .libs/shared_alloc_shm.o
+#23 9.102 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/shared_alloc_mmap.c -o shared_alloc_mmap.lo  -MMD -MF shared_alloc_mmap.dep -MT shared_alloc_mmap.lo
+#23 9.167  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/shared_alloc_mmap.c -MMD -MF shared_alloc_mmap.dep -MT shared_alloc_mmap.lo  -fPIC -DPIC -o .libs/shared_alloc_mmap.o
+#23 9.244 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/shared_alloc_posix.c -o shared_alloc_posix.lo  -MMD -MF shared_alloc_posix.dep -MT shared_alloc_posix.lo
+#23 9.306  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/shared_alloc_posix.c -MMD -MF shared_alloc_posix.dep -MT shared_alloc_posix.lo  -fPIC -DPIC -o .libs/shared_alloc_posix.o
+#23 9.372 cc /usr/src/php/ext/opcache/jit/dynasm/minilua.c -lm -o minilua
+#23 9.729 ./minilua /usr/src/php/ext/opcache/jit/dynasm/dynasm.lua  -D X64=1 -o jit/zend_jit_x86.c /usr/src/php/ext/opcache/jit/zend_jit_x86.dasc
+#23 10.57 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/jit/zend_jit.c -o jit/zend_jit.lo  -MMD -MF jit/zend_jit.dep -MT jit/zend_jit.lo
+#23 10.57 make: Circular jit/zend_jit.lo <- jit/zend_jit.lo dependency dropped.
+#23 10.63 mkdir jit/.libs
+#23 10.64  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/jit/zend_jit.c -MMD -MF jit/zend_jit.dep -MT jit/zend_jit.lo  -fPIC -DPIC -o jit/.libs/zend_jit.o
+#23 23.31 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/jit/zend_jit_gdb.c -o jit/zend_jit_gdb.lo  -MMD -MF jit/zend_jit_gdb.dep -MT jit/zend_jit_gdb.lo
+#23 23.37  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/jit/zend_jit_gdb.c -MMD -MF jit/zend_jit_gdb.dep -MT jit/zend_jit_gdb.lo  -fPIC -DPIC -o jit/.libs/zend_jit_gdb.o
+#23 23.47 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/jit/zend_jit_vm_helpers.c -o jit/zend_jit_vm_helpers.lo  -MMD -MF jit/zend_jit_vm_helpers.dep -MT jit/zend_jit_vm_helpers.lo
+#23 23.53  cc -I. -I/usr/src/php/ext/opcache -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -Wno-implicit-fallthrough -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/opcache/jit/zend_jit_vm_helpers.c -MMD -MF jit/zend_jit_vm_helpers.dep -MT jit/zend_jit_vm_helpers.lo  -fPIC -DPIC -o jit/.libs/zend_jit_vm_helpers.o
+#23 23.80 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=link cc -shared -I/usr/src/php/ext/opcache/include -I/usr/src/php/ext/opcache/main -I/usr/src/php/ext/opcache -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o opcache.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/opcache/modules  ZendAccelerator.lo zend_accelerator_blacklist.lo zend_accelerator_debug.lo zend_accelerator_hash.lo zend_accelerator_module.lo zend_persist.lo zend_persist_calc.lo zend_file_cache.lo zend_shared_alloc.lo zend_accelerator_util_funcs.lo shared_alloc_shm.lo shared_alloc_mmap.lo shared_alloc_posix.lo jit/zend_jit.lo jit/zend_jit_gdb.lo jit/zend_jit_vm_helpers.lo -lrt
+#23 23.90 cc -shared  .libs/ZendAccelerator.o .libs/zend_accelerator_blacklist.o .libs/zend_accelerator_debug.o .libs/zend_accelerator_hash.o .libs/zend_accelerator_module.o .libs/zend_persist.o .libs/zend_persist_calc.o .libs/zend_file_cache.o .libs/zend_shared_alloc.o .libs/zend_accelerator_util_funcs.o .libs/shared_alloc_shm.o .libs/shared_alloc_mmap.o .libs/shared_alloc_posix.o jit/.libs/zend_jit.o jit/.libs/zend_jit_gdb.o jit/.libs/zend_jit_vm_helpers.o  -lrt  -Wl,-O1 -Wl,-soname -Wl,opcache.so -o .libs/opcache.so
+#23 23.91 creating opcache.la
+#23 23.92 (cd .libs && rm -f opcache.la && ln -s ../opcache.la opcache.la)
+#23 23.92 /bin/bash /usr/src/php/ext/opcache/libtool --tag=CC --mode=install cp ./opcache.la /usr/src/php/ext/opcache/modules
+#23 23.94 cp ./.libs/opcache.so /usr/src/php/ext/opcache/modules/opcache.so
+#23 23.94 cp ./.libs/opcache.lai /usr/src/php/ext/opcache/modules/opcache.la
+#23 23.95 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/opcache/modules
+#23 23.95 ----------------------------------------------------------------------
+#23 23.95 Libraries have been installed in:
+#23 23.95    /usr/src/php/ext/opcache/modules
+#23 23.95 
+#23 23.95 If you ever happen to want to link against installed libraries
+#23 23.95 in a given directory, LIBDIR, you must either use libtool, and
+#23 23.95 specify the full pathname of the library, or use the `-LLIBDIR'
+#23 23.95 flag during linking and do at least one of the following:
+#23 23.95    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#23 23.95      during execution
+#23 23.95    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#23 23.95      during linking
+#23 23.95    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#23 23.95    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#23 23.95 
+#23 23.95 See any operating system documentation about shared libraries for
+#23 23.95 more information, such as the ld(1) and ld.so(8) manual pages.
+#23 23.96 ----------------------------------------------------------------------
+#23 23.96 
+#23 23.96 Build complete.
+#23 23.96 Don't forget to run 'make test'.
+#23 23.96 
+#23 23.97 + strip --strip-all modules/opcache.so
+#23 23.98 make: Circular jit/zend_jit.lo <- jit/zend_jit.lo dependency dropped.
+#23 23.99 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20230831/
+#23 24.03 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#23 24.04 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#23 24.04 find . -name \*.la -o -name \*.a | xargs rm -f
+#23 24.04 find . -name \*.so | xargs rm -f
+#23 24.05 find . -name .libs -a -type d|xargs rm -rf
+#23 24.05 rm -f libphp.la      modules/* libs/*
+#23 24.05 rm -f ext/opcache/jit/zend_jit_x86.c
+#23 24.05 rm -f ext/opcache/jit/zend_jit_arm64.c
+#23 24.05 rm -f ext/opcache/minilua
+#23 24.24 Enabling module rewrite.
+#23 24.24 Enabling module headers.
+#23 24.24 To activate the new configuration, you need to run:
+#23 24.24   service apache2 restart
+#23 24.26 Enabling conf servername.
+#23 24.26 To activate the new configuration, you need to run:
+#23 24.26   service apache2 reload
+#23 DONE 24.3s
+
+#24 [stage-2  3/12] COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-laravel.ini
+#24 DONE 0.0s
+
+#25 [stage-2  4/12] COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+#25 DONE 0.0s
+
+#26 [stage-2  5/12] WORKDIR /var/www/html
+#26 DONE 0.0s
+
+#27 [stage-2  6/12] COPY --from=vendor /usr/bin/composer /usr/bin/composer
+#27 DONE 0.0s
+
+#28 [stage-2  7/12] COPY --from=vendor /app/vendor ./vendor
+#28 DONE 0.6s
+
+#29 [stage-2  8/12] COPY . .
+#29 DONE 0.1s
+
+#30 [stage-2  9/12] COPY --from=assets /app/public/build ./public/build
+#30 DONE 0.0s
+
+#31 [stage-2 10/12] RUN composer dump-autoload --optimize --no-interaction  && mkdir -p storage/framework/cache/data storage/framework/sessions              storage/framework/views storage/logs storage/app/public              bootstrap/cache public/peticiones  && chown -R www-data:www-data storage bootstrap/cache public/peticiones
+#31 0.249 Generating optimized autoload files
+#31 0.905 > Illuminate\Foundation\ComposerScripts::postAutoloadDump
+#31 0.916 > @php artisan package:discover --ansi
+#31 0.998 
+#31 0.998   [37;44m INFO [39;49m Discovering packages.  
+#31 0.998 
+#31 1.001   laravel/breeze [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.001   laravel/pail [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.002   laravel/sail [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.003   laravel/sanctum [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.004   laravel/tinker [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.004   nesbot/carbon [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.004   nunomaduro/collision [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.005   nunomaduro/termwind [90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m[90m.[39m [32;1mDONE[39;22m
+#31 1.005 
+#31 1.008 Generated optimized autoload files containing 6604 classes
+#31 DONE 1.0s
+
+#32 [stage-2 11/12] COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+#32 DONE 0.0s
+
+#33 [stage-2 12/12] RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
+#33 DONE 0.2s
+
+#34 exporting to image
+#34 exporting layers
+#34 exporting layers 2.1s done
+#34 exporting manifest sha256:026ee29e2160771be28194ab7f5260a02fe05102986b39f082b082331b818490 0.0s done
+#34 exporting config sha256:5e7e926a8eca43ef076efc021645f72ea991dc5ca10efcc220106525dc4a6115 0.0s done
+#34 exporting attestation manifest sha256:2784af29c0c2bfffcc77cef2b40cd6bed6d52e8c21b785714ccce297f7d58fa6 0.0s done
+#34 exporting manifest list sha256:6f2223a72af67e9f34a7c42322010e799453e1e270bb51b6a800a2f4a07e0c7b 0.0s done
+#34 naming to docker.io/library/changeorg-app:1.0 done
+#34 unpacking to docker.io/library/changeorg-app:1.0
+#34 unpacking to docker.io/library/changeorg-app:1.0 1.3s done
+#34 DONE 3.5s
+
+#35 resolving provenance for metadata file
+#35 DONE 0.0s
+ Image changeorg-app:1.0 Built 
+ Network changeorg_backend Creating 
+ Network changeorg_backend Creating 
+ Network changeorg_backend Created 
+ Network changeorg_backend Created 
+ Container change_db Creating 
+ Container change_db Created 
+ Container change_phpmyadmin Creating 
+ Container change_app Creating 
+ Container change_app Created 
+ Container change_phpmyadmin Created 
+ Container change_db Starting 
+ Container change_db Started 
+ Container change_db Waiting 
+ Container change_db Healthy 
+ Container change_phpmyadmin Starting 
+ Container change_app Starting 
+ Container change_phpmyadmin Started 
+ Container change_app Started 
+NAME                IMAGE               COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+change_app          changeorg-app:1.0   "entrypoint.sh apachÔÇª"   app          41 seconds ago   Up 35 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+change_db           mysql:8.4           "docker-entrypoint.sÔÇª"   db           42 seconds ago   Up 41 seconds (healthy)   3306/tcp, 33060/tcp
+change_phpmyadmin   phpmyadmin:5        "/docker-entrypoint.ÔÇª"   phpmyadmin   41 seconds ago   Up 35 seconds             0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+
+==================== 11. Comprobacion de persistencia tras recrear los contenedores ====================
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1045 (28000): Access denied for user '$DBU'@'localhost' (using password: YES)
+persistente
+GET / -> HTTP 200
+
+==================== 12. Busqueda de errores en los logs ====================
+--- fin busqueda app ---
+--- fin busqueda db ---
+change_app  | [entrypoint] Ejecutando migraciones...
+change_app  | 
+change_app  |    INFO  Nothing to migrate.  
+change_app  | 
+change_app  | [entrypoint] La base de datos ya tiene datos (1 usuarios): no se siembra.
+change_app  | 
+change_app  |    INFO  Caching framework bootstrap, configuration, and metadata.  
+change_app  | 
+change_app  |   config ......................................................... 4.86ms DONE
+change_app  |   events ......................................................... 0.55ms DONE
+change_app  |   routes ......................................................... 5.96ms DONE
+change_app  |   views ......................................................... 31.57ms DONE
+change_app  | 
+change_app  | [entrypoint] Arrancando Apache...
+change_app  | [Thu Nov 26 09:06:22.542099 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.71 (Debian) configured -- resuming normal operations
+change_app  | [Thu Nov 26 09:06:22.542134 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:06:27 +0000] "GET /up HTTP/1.1" 200 2057 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:06:37 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:06:47 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:06:57 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 172.18.0.1 - - [26/Nov/2026:09:06:57 +0000] "GET / HTTP/1.1" 200 9589 "-" "curl/8.23.0"
+
+FIN DE LAS PRUEBAS

@@ -1,0 +1,4 @@
+﻿NAME                IMAGE               COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+change_app          changeorg-app:1.0   "entrypoint.sh apachÔÇª"   app          51 seconds ago   Up 40 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+change_db           mysql:8.4           "docker-entrypoint.sÔÇª"   db           52 seconds ago   Up 51 seconds (healthy)   3306/tcp, 33060/tcp
+change_phpmyadmin   phpmyadmin:5        "/docker-entrypoint.ÔÇª"   phpmyadmin   51 seconds ago   Up 40 seconds             0.0.0.0:8081->80/tcp, [::]:8081->80/tcp

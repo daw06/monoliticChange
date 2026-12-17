@@ -1,0 +1,96 @@
+# =====================================================================
+# CHANGE.ORG - Despliegue con Docker Compose
+#   db         -> MySQL 8.4 (datos en volumen db_data)
+#   app        -> PHP 8.3 + Apache con la aplicación Laravel
+#   phpmyadmin -> administración web de la BD (opcional)
+# Uso: docker compose up -d --build
+# =====================================================================
+name: changeorg
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: change_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-change}
+      MYSQL_USER: ${MYSQL_USER:-change}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_secret}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_secret}
+      TZ: Europe/Madrid
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: changeorg-app:1.0
+    container_name: change_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: "CHANGE.ORG"
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: http://localhost:${APP_PORT:-8080}
+      APP_KEY: ${APP_KEY:-}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:-change}
+      DB_USERNAME: ${MYSQL_USER:-change}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change_secret}
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SEED_ON_START: ${SEED_ON_START:-true}
+    volumes:
+      - app_storage:/var/www/html/storage
+      - uploads:/var/www/html/public/peticiones
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost/up || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: change_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PMA_PORT:-8081}:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  db_data:
+  app_storage:
+  uploads:

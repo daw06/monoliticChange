@@ -1,0 +1,85 @@
+﻿change_app  | [entrypoint] Ejecutando migraciones...
+change_app  | 
+change_app  |    INFO  Preparing database.  
+change_app  | 
+change_app  |   Creating migration table ...................................... 32.17ms DONE
+change_app  | 
+change_app  |    INFO  Running migrations.  
+change_db   | 2026-11-26 10:03:49+01:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+change_app  | 
+change_app  |   0001_01_01_000000_create_users_table ......................... 180.08ms DONE
+change_app  |   0001_01_01_000001_create_cache_table .......................... 80.03ms DONE
+change_db   | 2026-11-26 10:03:49+01:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+change_app  |   0001_01_01_000002_create_jobs_table .......................... 110.66ms DONE
+change_app  |   2026_11_05_101000_create_categoria_table ...................... 25.72ms DONE
+change_db   | 2026-11-26 10:03:49+01:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+change_db   | 2026-11-26 10:03:49+01:00 [Note] [Entrypoint]: Initializing database files
+change_db   | 2026-11-26T09:03:49.998039Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+change_app  |   2026_11_05_101514_create_peticiones_table .................... 177.11ms DONE
+change_db   | 2026-11-26T09:03:49.999020Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.13) initializing of server in progress as process 80
+change_app  |   2026_11_05_102325_create_peticione_user_table ................ 158.40ms DONE
+change_app  |   2026_11_05_110030_create_personal_access_tokens_table ......... 91.33ms DONE
+change_app  |   2026_11_16_120000_create_files_table .......................... 85.00ms DONE
+change_db   | 2026-11-26T09:03:49.999022Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+change_app  | 
+change_app  | [entrypoint] Base de datos vac├¡a: ejecutando seeders...
+change_app  | 
+change_app  |    INFO  Seeding database.  
+change_app  | 
+change_db   | 2026-11-26T09:03:50.005342Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+change_db   | 2026-11-26T09:03:50.258431Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+change_app  | 
+change_app  |    INFO  Caching framework bootstrap, configuration, and metadata.  
+change_db   | 2026-11-26T09:03:51.488166Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+change_db   | 2026-11-26T09:03:54.145377Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+change_app  | 
+change_db   | 2026-11-26 10:03:54+01:00 [Note] [Entrypoint]: Database files initialized
+change_db   | 2026-11-26 10:03:54+01:00 [Note] [Entrypoint]: Starting temporary server
+change_db   | 2026-11-26T09:03:54.206336Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+change_app  |   config ......................................................... 6.00ms DONE
+change_db   | 2026-11-26T09:03:54.430830Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 123
+change_app  |   events ......................................................... 0.63ms DONE
+change_db   | 2026-11-26T09:03:54.430833Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+change_app  |   routes ......................................................... 6.57ms DONE
+change_db   | 2026-11-26T09:03:54.442842Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+change_db   | 2026-11-26T09:03:54.701816Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+change_db   | 2026-11-26T09:03:54.956514Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+change_db   | 2026-11-26T09:03:54.956541Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+change_db   | 2026-11-26T09:03:54.959598Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+change_db   | 2026-11-26T09:03:54.977144Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+change_db   | 2026-11-26T09:03:54.977264Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+change_db   | 2026-11-26 10:03:54+01:00 [Note] [Entrypoint]: Temporary server started.
+change_db   | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+change_db   | 2026-11-26 10:03:56+01:00 [Note] [Entrypoint]: Creating database change
+change_db   | 2026-11-26 10:03:56+01:00 [Note] [Entrypoint]: Creating user change
+change_app  |   views ......................................................... 29.48ms DONE
+change_db   | 2026-11-26 10:03:56+01:00 [Note] [Entrypoint]: Giving user change access to schema change
+change_app  | 
+change_db   | 
+change_db   | 2026-11-26 10:03:56+01:00 [Note] [Entrypoint]: Stopping temporary server
+change_app  | [entrypoint] Arrancando Apache...
+change_db   | 2026-11-26T09:03:56.221050Z 13 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.4.13).
+change_app  | AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.18.0.4. Set the 'ServerName' directive globally to suppress this message
+change_db   | 2026-11-26T09:03:57.337285Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.4.13)  MySQL Community Server - GPL.
+change_app  | AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.18.0.4. Set the 'ServerName' directive globally to suppress this message
+change_app  | [Thu Nov 26 09:04:02.303057 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.71 (Debian) configured -- resuming normal operations
+change_db   | 2026-11-26T09:03:57.337311Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+change_app  | [Thu Nov 26 09:04:02.303092 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+change_db   | 2026-11-26 10:03:58+01:00 [Note] [Entrypoint]: Temporary server stopped
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:04:05 +0000] "GET /up HTTP/1.1" 200 2057 "-" "curl/8.14.1"
+change_db   | 
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:04:15 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:04:25 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_db   | 2026-11-26 10:03:58+01:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+change_app  | 127.0.0.1 - - [26/Nov/2026:09:04:35 +0000] "GET /up HTTP/1.1" 200 2055 "-" "curl/8.14.1"
+change_db   | 
+change_db   | 2026-11-26T09:03:58.232902Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+change_db   | 2026-11-26T09:03:58.428798Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 1
+change_db   | 2026-11-26T09:03:58.428802Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+change_db   | 2026-11-26T09:03:58.434880Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+change_db   | 2026-11-26T09:03:58.791673Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+change_db   | 2026-11-26T09:03:59.008511Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+change_db   | 2026-11-26T09:03:59.008545Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+change_db   | 2026-11-26T09:03:59.011778Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+change_db   | 2026-11-26T09:03:59.030028Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+change_db   | 2026-11-26T09:03:59.030104Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
